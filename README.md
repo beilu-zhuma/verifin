@@ -4,6 +4,8 @@
 
 # Veri Fin
 
+本 fork 的「VeriFin 自用版」可和原版并装。安装包见 [自用版 Releases](https://github.com/beilu-zhuma/verifin/releases)，旧账可在自用版里从应用内备份恢复。首次引导可跳过建账户，日常收支可直接记金额和分类。
+
 **完全免费 · 本地优先的 Android 记账应用**
 
 [官网](https://verifin.talyra42.top/) · [Google Play](https://play.google.com/store/apps/details?id=top.talyra42.verifin) · [GitHub Releases](https://github.com/LumiDesk/verifin/releases) · [Community](https://t.me/verifin_app) · [产品文档](docs/product/product.md) · [问题反馈](https://github.com/LumiDesk/verifin/issues)

@@ -562,7 +562,11 @@ class _VeriFinShellState extends State<VeriFinShell> {
     final defaultAccount = controller.defaultAccountId == null
         ? null
         : controller.accounts
-              .where((account) => account.id == controller.defaultAccountId)
+              .where(
+                (account) =>
+                    !account.hidden &&
+                    account.id == controller.defaultAccountId,
+              )
               .firstOrNull;
     final inputCurrencyCode =
         defaultAccount?.currencyCode ?? controller.activeBook.baseCurrencyCode;
@@ -581,8 +585,7 @@ class _VeriFinShellState extends State<VeriFinShell> {
       MaterialPageRoute<void>(
         builder: (context) => EntryDetailPage(
           initialAmount: amount,
-          // 未设默认账户时为 null，记账页回落到首个账户（沿用原行为）。
-          initialAccountId: controller.defaultAccountId,
+          initialAccountId: defaultAccount?.id ?? '',
         ),
       ),
     );

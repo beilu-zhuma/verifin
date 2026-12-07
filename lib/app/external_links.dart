@@ -20,11 +20,11 @@ class ExternalLinks {
 
   /// Veri Fin 的 GitHub Releases 页面（检查更新的跳转目标）。
   static const String verifinReleasesUrl =
-      'https://github.com/LumiDesk/verifin/releases';
+      'https://github.com/beilu-zhuma/verifin/releases';
 
   /// Veri Fin 的 GitHub 仓库主页（源码、Issue 与更新记录）。
   static const String verifinRepositoryUrl =
-      'https://github.com/LumiDesk/verifin';
+      'https://github.com/beilu-zhuma/verifin';
 
   /// 测试注入点：替换真正打开浏览器的动作，返回是否成功。
   @visibleForTesting

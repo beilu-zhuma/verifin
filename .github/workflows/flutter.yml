@@ -1,7 +1,7 @@
 name: Flutter CI
 
 # 只做发版构建：仓库不在 PR / push 上跑 CI，格式检查、analyze 与测试都在提交前本地完成
-# （见 AGENTS.md「CI 与发版」）。打 vX.Y.Z 标签时构建 APK/AAB 并创建预发布。
+# （见 AGENTS.md「CI 与发版」）。自用 fork 的标签构建未签名 APK，供本地签名。
 on:
   push:
     tags:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   android:
-    name: Android APK + AAB
+    name: Android release build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -55,6 +55,7 @@ jobs:
         # 极老的 32 位机型装不了；这条限制只记录在这里与 README，不再写进 Release 说明。
         env:
           JAVA_TOOL_OPTIONS: -Dorg.gradle.project.force-version-code-ignoring-abi=true
+          VERIFIN_UNSIGNED_APK: ${{ github.repository == 'beilu-zhuma/verifin' && 'true' || 'false' }}
         run: flutter build apk --release --target-platform android-arm64 --split-per-abi --flavor github
 
       - name: Verify release APK
@@ -63,11 +64,12 @@ jobs:
           set -euo pipefail
           apk=build/app/outputs/flutter-apk/app-arm64-v8a-github-release.apk
           test -f "$apk"
-          if unzip -l "$apk" | grep -Eq ' lib/(x86_64|armeabi-v7a)/'; then
+          apk_contents="$(unzip -Z1 "$apk")"
+          if grep -Eq '^lib/(x86_64|armeabi-v7a)/' <<< "$apk_contents"; then
             echo "::error::Release APK contains non-arm64 native libraries"
             exit 1
           fi
-          if ! unzip -l "$apk" | grep -q ' lib/arm64-v8a/libflutter.so'; then
+          if ! grep -Fxq 'lib/arm64-v8a/libflutter.so' <<< "$apk_contents"; then
             echo "::error::Release APK is missing arm64 Flutter native libraries"
             exit 1
           fi
@@ -82,6 +84,7 @@ jobs:
           fi
 
       - name: Build release App Bundle (play flavor)
+        if: github.repository != 'beilu-zhuma/verifin'
         # Google Play 上架用 AAB：play flavor 隐藏应用内检查更新入口（Play 负责更新，
         # 也不允许引导用户到站外下载）。
         # 与 APK 同用 verifinRelease 签名；AAB 含全部 ABI，由 Play 按设备分发。
@@ -94,11 +97,13 @@ jobs:
           short_sha="${GITHUB_SHA::7}"
           version_name="${GITHUB_REF_NAME}"
           cp build/app/outputs/flutter-apk/app-arm64-v8a-github-release.apk "release-artifacts/verifin-${version_name}-arm64-${short_sha}.apk"
-          cp build/app/outputs/bundle/playRelease/app-play-release.aab "release-artifacts/verifin-${version_name}-${short_sha}.aab"
           # R8 符号表不进 Release 附件，单独归档用于崩溃 retrace。
           mkdir -p release-symbols
           cp build/app/outputs/mapping/githubRelease/mapping.txt "release-symbols/verifin-${version_name}-github-mapping.txt"
-          cp build/app/outputs/mapping/playRelease/mapping.txt "release-symbols/verifin-${version_name}-play-mapping.txt"
+          if [ "$GITHUB_REPOSITORY" != 'beilu-zhuma/verifin' ]; then
+            cp build/app/outputs/bundle/playRelease/app-play-release.aab "release-artifacts/verifin-${version_name}-${short_sha}.aab"
+            cp build/app/outputs/mapping/playRelease/mapping.txt "release-symbols/verifin-${version_name}-play-mapping.txt"
+          fi
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v7
@@ -116,6 +121,7 @@ jobs:
 
   release:
     name: GitHub Release
+    if: github.repository != 'beilu-zhuma/verifin'
     runs-on: ubuntu-latest
     needs: android
     permissions:

@@ -21,7 +21,7 @@ import '../logging/app_logger.dart';
 ///
 /// `/releases/latest` 天然排除预发布与草稿，因此 Beta 版本不会出现在应用内检查里。
 const String latestReleaseApiUrl =
-    'https://api.github.com/repos/LumiDesk/verifin/releases/latest';
+    'https://api.github.com/repos/beilu-zhuma/verifin/releases/latest';
 
 /// 建立连接的超时。
 const Duration _connectTimeout = Duration(seconds: 10);

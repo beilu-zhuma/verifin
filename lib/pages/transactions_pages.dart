@@ -1098,7 +1098,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
       return;
     }
     final defaultAccount = controller.accounts
-        .where((account) => account.id == controller.defaultAccountId)
+        .where(
+          (account) =>
+              !account.hidden && account.id == controller.defaultAccountId,
+        )
         .firstOrNull;
     final amount = await showAmountPadSheet(
       context,
@@ -1115,8 +1118,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       MaterialPageRoute<void>(
         builder: (_) => EntryDetailPage(
           initialAmount: amount,
-          // 未设默认账户时为 null，记账页回落到首个账户（沿用原行为）。
-          initialAccountId: controller.defaultAccountId,
+          initialAccountId: defaultAccount?.id ?? '',
         ),
       ),
     );

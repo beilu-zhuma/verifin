@@ -4181,13 +4181,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardAccountTitle.
   ///
   /// In zh, this message translates to:
-  /// **'创建第一个账户'**
+  /// **'本位币与账户'**
   String get onboardAccountTitle;
 
   /// No description provided for @onboardAccountDesc.
   ///
   /// In zh, this message translates to:
-  /// **'账户是记账的基础，比如「现金」「工资卡」。填写名称与当前余额即可，也可以稍后在「资产」页添加。'**
+  /// **'选择账本常用的货币。想跟踪余额时，可以填写账户名称与余额，也可以稍后在「资产」页添加。'**
   String get onboardAccountDesc;
 
   /// No description provided for @onboardAccountNameLabel.

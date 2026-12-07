@@ -21,7 +21,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "top.talyra42.verifin"
+        applicationId = "io.github.beiluzhuma.verifin"
         // 标准 runner：设备侧冒烟与 `flutter test integration_test/` 都靠它发现用例。
         // 仪器测试不进 CI（见 .github/workflows/flutter.yml 的说明），按
         // docs/dev/android-development.md 手动执行。
@@ -70,7 +70,9 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("verifinRelease")
+            if (providers.environmentVariable("VERIFIN_UNSIGNED_APK").orNull != "true") {
+                signingConfig = signingConfigs.getByName("verifinRelease")
+            }
             // 开启 R8 代码裁剪 + 资源裁剪，减小 APK：裁掉未用到的插件 Java/Kotlin
             // 代码与未引用资源。反射依赖点（本地通知的 Gson 序列化等）由
             // proguard-rules.pro 的 keep 规则保护，勿删。改动后必须用 CI 的 release

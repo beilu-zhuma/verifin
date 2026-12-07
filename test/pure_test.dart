@@ -163,7 +163,10 @@ void main() {
       'android/app/src/main/kotlin/top/talyra42/verifin/MainActivity.kt',
     ).readAsStringSync();
 
-    expect(buildGradle, contains('applicationId = "top.talyra42.verifin"'));
+    expect(
+      buildGradle,
+      contains('applicationId = "io.github.beiluzhuma.verifin"'),
+    );
     expect(buildGradle, isNot(contains('com.example.verifin')));
     expect(mainActivity, contains('package top.talyra42.verifin'));
   });
