@@ -17,6 +17,30 @@ bool _saveEnabled(WidgetTester tester) {
 void main() {
   useTestDatabases();
 
+  testWidgets('快速记账可以在没有账户时保存收支', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1400);
+    addTearDown(tester.view.reset);
+
+    final controller = await makeController();
+    expect(controller.accounts, isEmpty);
+    await tester.pumpWidget(
+      VeriFinScope(
+        controller: controller,
+        child: zhMaterialApp(
+          home: const EntryDetailPage(
+            initialAmount: 3000,
+            initialAccountId: '',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('entry_add_account_action')), findsNothing);
+    expect(_saveEnabled(tester), isTrue);
+  });
+
   testWidgets('零账户时记账页给出「添加账户」出口，建好后即可保存', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 1400);

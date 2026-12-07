@@ -100,7 +100,7 @@ void main() {
       expect(openedResult, isTrue);
       expect(
         opened.single.toString(),
-        'https://github.com/LumiDesk/verifin/releases/tag/v1.21.0',
+        'https://github.com/beilu-zhuma/verifin/releases/tag/v1.21.0',
       );
     });
 
@@ -175,7 +175,7 @@ void main() {
       expect(find.byType(VeriDialog), findsNothing);
       expect(
         opened.single.toString(),
-        'https://github.com/LumiDesk/verifin/releases/tag/v9.9.9',
+        'https://github.com/beilu-zhuma/verifin/releases/tag/v9.9.9',
       );
     });
 

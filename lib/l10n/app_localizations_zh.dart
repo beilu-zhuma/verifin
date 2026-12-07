@@ -2276,11 +2276,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '一款完全免费、数据自主、本地优先的记账应用。\n\n你的账目只保存在本机，不上传服务器；可随时导出 JSON 备份或加密上传到自己的 WebDAV。\n\n下面用几步帮你快速开始。';
 
   @override
-  String get onboardAccountTitle => '创建第一个账户';
+  String get onboardAccountTitle => '本位币与账户';
 
   @override
   String get onboardAccountDesc =>
-      '账户是记账的基础，比如「现金」「工资卡」。填写名称与当前余额即可，也可以稍后在「资产」页添加。';
+      '选择账本常用的货币。想跟踪余额时，可以填写账户名称与余额，也可以稍后在「资产」页添加。';
 
   @override
   String get onboardAccountNameLabel => '账户名称（可选）';

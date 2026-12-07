@@ -313,17 +313,9 @@ void main() {
       return text.style?.color;
     }
 
-    // 支出红色（浅色主题用加深变体）；账户选择框前置图标为账户图标；
-    // 日期/时间旁没有多余账户 Chip。
     expect(amountColor(), veriSemanticFor(Brightness.light, veriExpense));
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('account_dropdown')),
-        matching: find.byType(AccountIconBox),
-      ),
-      findsOneWidget,
-    );
-    expect(find.byType(Chip), findsNothing);
+    expect(find.byKey(const Key('account_dropdown')), findsNothing);
+    expect(find.byKey(const Key('entry_metadata_account')), findsOneWidget);
 
     await tester.tap(find.text('收入'));
     await tester.pumpAndSettle();
@@ -332,6 +324,13 @@ void main() {
     await tester.tap(find.text('转账'));
     await tester.pumpAndSettle();
     expect(amountColor(), veriSemanticFor(Brightness.light, veriBlue));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('account_dropdown')),
+        matching: find.byType(AccountIconBox),
+      ),
+      findsOneWidget,
+    );
 
     // 账户选择弹窗展示账户图标与余额。
     await tester.tap(find.byKey(const Key('account_dropdown')));
@@ -355,21 +354,21 @@ void main() {
 
     await createQuickEntry(tester);
 
-    // 打开账户选择弹窗，选「无账户」。
+    // 在更多信息中显式选中一个账户，再清除它。
+    final accountChip = find.byKey(const Key('entry_metadata_account'));
+    await tester.ensureVisible(accountChip);
+    await tester.tap(accountChip);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('现金账户'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('account_dropdown')));
     await tester.pumpAndSettle();
     expect(find.text('无账户'), findsOneWidget);
     await tester.tap(find.text('无账户'));
     await tester.pumpAndSettle();
 
-    // 账户栏显示「无账户」。
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('account_dropdown')),
-        matching: find.text('无账户'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('account_dropdown')), findsNothing);
+    expect(accountChip, findsOneWidget);
 
     await tester.tap(find.byKey(const Key('save_entry_button')));
     await tester.pumpAndSettle();

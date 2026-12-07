@@ -568,7 +568,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         title: AppLocalizations.of(
                           context,
                         ).githubRepositoryLabel,
-                        trailing: 'LumiDesk/verifin',
+                        trailing: 'beilu-zhuma/verifin',
                         trailingIcon: Icons.chevron_right,
                         onTap: _openGitHubRepository,
                       ),

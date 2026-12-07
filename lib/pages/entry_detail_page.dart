@@ -58,6 +58,8 @@ class EntryDetailPage extends StatefulWidget {
        initialDraft = null;
 
   final int initialAmount;
+
+  /// 空字符串表示明确以「无账户」开始，null 保留调用方原有的预选行为。
   final String? initialAccountId;
 
   /// AI 解析出的草稿：非空时预填表单并显示复核提示，供用户确认/修改后落账。
@@ -85,7 +87,7 @@ class _EntryDetailPageState extends State<EntryDetailPage> {
   String _categoryId = '';
   late String _accountId = widget.initialAccountId ?? '';
   // 「无账户」：只记金额、不计入任何账户余额（仅收支有效，转账必须选账户）。
-  bool _noAccount = false;
+  late bool _noAccount = widget.initialAccountId == '';
   String? _toAccountId;
   DateTime _occurredAt = DateTime.now();
   int _fee = 0;
@@ -664,6 +666,10 @@ class _EntryDetailPageState extends State<EntryDetailPage> {
     // 草稿模式下把临时账户（未落库，如导入将新建的）并入可选列表。
     final accounts = _availableAccounts(controller);
     final hasAccounts = accounts.isNotEmpty;
+    final compactAccount =
+        widget.initialAccountId == '' &&
+        _noAccount &&
+        _type != EntryType.transfer;
     // 转账必须落到具体账户，不允许「无账户」。
     if (_type == EntryType.transfer) {
       _noAccount = false;
@@ -756,6 +762,27 @@ class _EntryDetailPageState extends State<EntryDetailPage> {
                       selected: _type,
                       onChanged: (type) {
                         setState(() {
+                          if (type == EntryType.transfer) {
+                            _noAccount = false;
+                            if (hasAccounts &&
+                                !accounts.any(
+                                  (item) => item.id == _accountId,
+                                )) {
+                              _accountId = accounts.first.id;
+                            }
+                          } else if (_type == EntryType.transfer &&
+                              widget.initialAccountId == '' &&
+                              !_accountTouched) {
+                            _noAccount = true;
+                            final baseCode =
+                                controller.activeBook.baseCurrencyCode;
+                            _amount = reinterpretMinorUnits(
+                              _amount,
+                              _currencyCode ?? baseCode,
+                              baseCode,
+                            );
+                            _currencyCode = baseCode;
+                          }
                           _type = type;
                           _typeTouched = true;
                           // 同上：空列表时留空，不取 `.first` 以免抛异常白屏。
@@ -881,7 +908,7 @@ class _EntryDetailPageState extends State<EntryDetailPage> {
                         icon: Icons.paid_outlined,
                         onTap: _editFee,
                       ),
-                    ] else if (hasAccounts)
+                    ] else if (!compactAccount && hasAccounts)
                       SelectField(
                         key: const Key('account_dropdown'),
                         label: AppLocalizations.of(context).accountLabel,
@@ -902,7 +929,7 @@ class _EntryDetailPageState extends State<EntryDetailPage> {
                               ),
                         onTap: () => _pickAccount(accounts),
                       )
-                    else
+                    else if (!compactAccount)
                       EmptyState(
                         icon: Icons.account_balance_wallet_outlined,
                         title: AppLocalizations.of(
@@ -954,6 +981,15 @@ class _EntryDetailPageState extends State<EntryDetailPage> {
                       spacing: 7,
                       runSpacing: 7,
                       children: <Widget>[
+                        if (compactAccount && hasAccounts)
+                          _EntryMetadataChip(
+                            chipKey: const Key('entry_metadata_account'),
+                            icon: Icons.account_balance_wallet_outlined,
+                            label: Text(
+                              AppLocalizations.of(context).accountLabel,
+                            ),
+                            onTap: () => _pickAccount(accounts),
+                          ),
                         _EntryMetadataChip(
                           chipKey: const Key('entry_metadata_date'),
                           icon: Icons.calendar_today_outlined,

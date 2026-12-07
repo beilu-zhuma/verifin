@@ -29,10 +29,19 @@ void main() {
     await addTestAccount(tester, '现金账户');
     await tapBottomTab(tester, 0); // 首页
 
-    // 记一笔 45 支出（默认分类 餐饮）并保存。
-    await createQuickEntry(tester);
-    await tester.tap(find.byKey(const Key('save_entry_button')));
-    await tester.pumpAndSettle();
+    Future<void> recordCashExpense() async {
+      await createQuickEntry(tester);
+      final accountChip = find.byKey(const Key('entry_metadata_account'));
+      await tester.ensureVisible(accountChip);
+      await tester.tap(accountChip);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('现金账户'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('save_entry_button')));
+      await tester.pumpAndSettle();
+    }
+
+    await recordCashExpense();
 
     // 首页「最近交易」反映原币金额；单币种账本默认隐藏重复单位。
     expect(find.text('最近交易'), findsOneWidget);
@@ -45,9 +54,7 @@ void main() {
 
     // 再记一笔 45 支出，账户余额累计到 -90。
     await tapBottomTab(tester, 0);
-    await createQuickEntry(tester);
-    await tester.tap(find.byKey(const Key('save_entry_button')));
-    await tester.pumpAndSettle();
+    await recordCashExpense();
 
     await tapBottomTab(tester, 1);
     expect(find.text('-90'), findsAtLeastNWidgets(1));

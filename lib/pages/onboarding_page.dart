@@ -84,7 +84,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
     setState(() => _finishing = true);
     try {
       final controller = VeriFinScope.of(context);
-      final l10n = AppLocalizations.of(context);
       final desiredBase =
           _baseCurrencyCode ?? controller.activeBook.baseCurrencyCode;
       if (desiredBase != controller.activeBook.baseCurrencyCode) {
@@ -96,24 +95,26 @@ class _OnboardingPageState extends State<OnboardingPage> {
           return;
         }
       }
-      // 建首个账户：名称为空（含「跳过」引导）时用「现金」，保证记账主路径始终
-      // 有可用账户。零账户会让记账页保存按钮永远禁用，是首启的死路。
       final name = _accountName.text.trim();
-      controller.addAccount(
-        Account(
-          id: newEntityId('account'),
-          bookId: controller.activeBook.id,
-          name: name.isEmpty ? AccountType.cash.label(l10n) : name,
-          type: AccountType.cash,
-          groupId: null,
-          initialBalance: _accountBalance ?? 0,
-          iconCode: 'wallet',
-          note: '',
-          includeInAssets: true,
-          hidden: false,
-          currencyCode: controller.activeBook.baseCurrencyCode,
-        ),
-      );
+      if (name.isNotEmpty || _accountBalance != null) {
+        controller.addAccount(
+          Account(
+            id: newEntityId('account'),
+            bookId: controller.activeBook.id,
+            name: name.isEmpty
+                ? AccountType.cash.label(AppLocalizations.of(context))
+                : name,
+            type: AccountType.cash,
+            groupId: null,
+            initialBalance: _accountBalance ?? 0,
+            iconCode: 'wallet',
+            note: '',
+            includeInAssets: true,
+            hidden: false,
+            currencyCode: controller.activeBook.baseCurrencyCode,
+          ),
+        );
+      }
       // 设默认月预算（填了正数才设）：作为每月自动沿用的默认值，而非只设当月。
       final budget = _budget;
       if (budget != null && budget > 0) {

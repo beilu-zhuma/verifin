@@ -2328,11 +2328,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A completely free, local-first budgeting app where your data stays yours.\n\nYour records live only on this device and are never uploaded; you can export a JSON backup anytime or encrypt and upload it to your own WebDAV.\n\nA few quick steps will get you started.';
 
   @override
-  String get onboardAccountTitle => 'Create your first account';
+  String get onboardAccountTitle => 'Currency and account';
 
   @override
   String get onboardAccountDesc =>
-      'Accounts are the basis of bookkeeping, e.g. \"Cash\" or \"Salary card\". Just enter a name and current balance — you can also add accounts later on the Assets page.';
+      'Choose the currency for this ledger. To track a balance, enter an account name and balance here or add it later on the Assets page.';
 
   @override
   String get onboardAccountNameLabel => 'Account name (optional)';
